@@ -1,111 +1,190 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulatore Rapporto Superficie/Volume Cellulare</title>
+  <title>Cell Surface Area-to-Volume Ratio Explorer</title>
   <style>
     :root {
-      --bg: #f4f7f9;
-      --card: #ffffff;
-      --primary: #0f766e;
-      --primary-light: #ccfbf1;
-      --accent: #0284c7;
-      --text: #1e293b;
-      --muted: #64748b;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-soft: #ccfbf1;
+      --secondary: #3b82f6;
+      --text: #0f172a;
+      --text-muted: #64748b;
       --border: #e2e8f0;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
+      --danger: #ef4444;
+      --warning: #f59e0b;
     }
 
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      margin: 0;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
-      padding: 20px;
+      padding: 24px 16px;
       line-height: 1.5;
     }
 
-    .container {
-      max-width: 960px;
+    .app-container {
+      max-width: 1000px;
       margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 24px;
+    .app-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
-    header h1 {
-      margin: 0 0 8px;
-      color: var(--primary);
-      font-size: 1.8rem;
+    .app-header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
     }
 
-    header p {
-      margin: 0;
-      color: var(--muted);
+    .app-header p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
     }
 
-    .grid {
+    .shape-selector {
+      display: flex;
+      gap: 8px;
+      padding: 16px 24px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .shape-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .shape-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .shape-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .main-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      padding: 24px;
     }
 
-    @media (max-width: 768px) {
-      .grid {
+    @media (max-width: 800px) {
+      .main-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .card {
-      background: var(--card);
+    .visual-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .canvas-box {
+      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      height: 270px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 12px;
     }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .tab-btn {
-      padding: 10px;
+    .formula-badge {
+      position: absolute;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .chart-box {
       background: #f8fafc;
-      border-radius: 8px;
-      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .chart-title {
+      font-size: 0.85rem;
       font-weight: 600;
-      color: var(--text);
-      transition: all 0.2s;
+      color: var(--text-muted);
+      margin-bottom: 8px;
     }
 
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .control-group {
-      margin-bottom: 16px;
+    .slider-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
     }
 
-    .control-header {
+    .slider-group {
+      margin-bottom: 14px;
+    }
+
+    .slider-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-label {
       display: flex;
       justify-content: space-between;
+      font-size: 0.9rem;
       font-weight: 600;
       margin-bottom: 6px;
-      font-size: 0.95rem;
+    }
+
+    .slider-val {
+      color: var(--primary);
+      font-family: ui-monospace, monospace;
     }
 
     input[type="range"] {
@@ -114,177 +193,129 @@
       cursor: pointer;
     }
 
-    .metrics {
+    .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-top: 20px;
     }
 
-    .metric-box {
-      background: #f8fafc;
+    .kpi-card {
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px 10px;
       text-align: center;
+      background: var(--surface);
     }
 
-    .metric-box.highlight {
-      background: var(--primary-light);
+    .kpi-card.primary {
+      background: var(--primary-soft);
       border-color: var(--primary);
     }
 
-    .metric-label {
-      font-size: 0.8rem;
-      color: var(--muted);
+    .kpi-title {
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
-    .metric-value {
-      font-size: 1.25rem;
-      font-weight: 700;
+    .kpi-num {
+      font-size: 1.3rem;
+      font-weight: 800;
       margin-top: 4px;
       color: var(--text);
     }
 
-    .metric-box.highlight .metric-value {
-      color: var(--primary);
+    .kpi-card.primary .kpi-num {
+      color: var(--primary-hover);
     }
 
-    .canvas-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 250px;
-      background: #f8fafc;
-      border-radius: 10px;
-      border: 1px dashed var(--border);
-      padding: 16px;
+    .kpi-unit {
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
-    .efficiency-bar-wrap {
-      width: 100%;
-      margin-top: 16px;
+    .status-box {
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      border-left: 4px solid var(--primary);
+      background: #f0fdfa;
     }
 
-    .bar-bg {
-      width: 100%;
-      height: 14px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
+    .status-box.warn {
+      border-left-color: var(--warning);
+      background: #fffbeb;
     }
 
-    .bar-fill {
-      height: 100%;
-      background: var(--primary);
-      transition: width 0.25s ease, background-color 0.25s ease;
+    .status-box.danger {
+      border-left-color: var(--danger);
+      background: #fef2f2;
     }
 
-    .note {
-      margin-top: 14px;
-      font-size: 0.9rem;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      color: var(--text);
-    }
-
-    .note.warn {
-      background: var(--warn-bg);
-      color: var(--warn);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.92rem;
-    }
-
-    th, td {
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-
-    th {
-      background: #f8fafc;
-      color: var(--muted);
-      font-weight: 600;
+    .status-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Simulatore Rapporto Superficie / Volume (S/V)</h1>
-      <p>Esplora come forma e dimensioni influenzano gli scambi metabolici di una cellula</p>
-    </header>
+  <div class="app-container">
+    <div class="app-header">
+      <div>
+        <h1>Cell Surface Area-to-Volume (SA:V) Explorer</h1>
+        <p>Adjust cell geometry and dimensions to observe diffusion efficiency limits</p>
+      </div>
+    </div>
 
-    <div class="grid">
-      <!-- Pannello controlli -->
-      <div class="card">
-        <div class="tabs">
-          <button class="tab-btn active" data-shape="sphere">Sfera</button>
-          <button class="tab-btn" data-shape="cube">Cubo</button>
-          <button class="tab-btn" data-shape="cylinder">Cilindro (Assone/Batterio)</button>
-          <button class="tab-btn" data-shape="microvilli">Cubo + Microvilli</button>
+    <div class="shape-selector" id="shape-tabs">
+      <button type="button" class="shape-btn active" data-shape="sphere">Sphere (Coccus / Egg)</button>
+      <button type="button" class="shape-btn" data-shape="cube">Cube (Cuboidal Cell)</button>
+      <button type="button" class="shape-btn" data-shape="cylinder">Cylinder (Bacillus / Axon)</button>
+      <button type="button" class="shape-btn" data-shape="biconcave">Flattened Disc (RBC)</button>
+      <button type="button" class="shape-btn" data-shape="microvilli">Brush Border (Microvilli)</button>
+    </div>
+
+    <div class="main-grid">
+      <div class="visual-panel">
+        <div class="canvas-box">
+          <svg id="shape-svg" width="280" height="210" viewBox="0 0 280 210"></svg>
+          <div class="formula-badge" id="formula-display">SA = 4πr² | V = (4/3)πr³</div>
         </div>
 
-        <div id="controls"></div>
-
-        <div class="metrics">
-          <div class="metric-box">
-            <div class="metric-label">Superficie (S)</div>
-            <div class="metric-value" id="val-s">-</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Volume (V)</div>
-            <div class="metric-value" id="val-v">-</div>
-          </div>
-          <div class="metric-box highlight">
-            <div class="metric-label">Rapporto S/V</div>
-            <div class="metric-value" id="val-sv">-</div>
-          </div>
+        <div class="chart-box">
+          <div class="chart-title">SA:V Ratio Decay Curve (as primary dimension scales up)</div>
+          <svg id="curve-svg" width="100%" height="140" viewBox="0 0 420 140"></svg>
         </div>
-
-        <div class="efficiency-bar-wrap">
-          <div class="control-header">
-            <span>Efficienza di scambio (rispetto a S/V = 3 µm⁻¹)</span>
-            <span id="eff-label">-</span>
-          </div>
-          <div class="bar-bg">
-            <div class="bar-fill" id="eff-bar" style="width: 50%"></div>
-          </div>
-        </div>
-
-        <div class="note" id="bio-note"></div>
       </div>
 
-      <!-- Pannello visualizzazione -->
-      <div class="card">
-        <div class="canvas-wrap">
-          <svg id="cell-svg" width="260" height="220" viewBox="0 0 260 220"></svg>
-          <small id="formula-text" style="color: var(--muted); margin-top: 8px;"></small>
+      <div class="controls-panel">
+        <div class="slider-card" id="sliders-container"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Surface Area</div>
+            <div class="kpi-num" id="kpi-sa">0</div>
+            <div class="kpi-unit">µm²</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Volume</div>
+            <div class="kpi-num" id="kpi-vol">0</div>
+            <div class="kpi-unit">µm³</div>
+          </div>
+          <div class="kpi-card primary">
+            <div class="kpi-title">SA:V Ratio</div>
+            <div class="kpi-num" id="kpi-ratio">0</div>
+            <div class="kpi-unit">µm⁻¹</div>
+          </div>
         </div>
 
-        <h3 style="margin: 18px 0 6px; font-size: 1rem;">Confronto a parità di volume attuale</h3>
-        <p style="margin: 0 0 8px; font-size: 0.85rem; color: var(--muted);">
-          Come cambierebbe S/V se lo stesso identico volume fosse racchiuso in altre forme:
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Forma (stesso V)</th>
-              <th>Superficie</th>
-              <th>S/V</th>
-            </tr>
-          </thead>
-          <tbody id="comparison-body"></tbody>
-        </table>
+        <div class="status-box" id="bio-feedback">
+          <span class="status-title" id="bio-title">High Diffusion Efficiency</span>
+          <span id="bio-desc"></span>
+        </div>
       </div>
     </div>
   </div>
@@ -292,185 +323,318 @@
   <script>
     const state = {
       shape: "sphere",
-      r: 3,       // raggio sfera o cilindro (µm)
-      l: 3,       // lato cubo (µm)
-      h: 12,      // altezza cilindro (µm)
-      villi: 25   // numero microvilli sulla faccia apicale
+      radius: 3.0,
+      side: 3.0,
+      length: 12.0,
+      thickness: 1.5,
+      villiCount: 30
     };
 
-    const controlsEl = document.getElementById("controls");
-    const svgEl = document.getElementById("cell-svg");
+    const shapeTabs = document.getElementById("shape-tabs");
+    const slidersContainer = document.getElementById("sliders-container");
+    const shapeSvg = document.getElementById("shape-svg");
+    const curveSvg = document.getElementById("curve-svg");
 
-    function renderControls() {
+    function buildSliders() {
       let html = "";
       if (state.shape === "sphere") {
         html = `
-          <div class="control-group">
-            <div class="control-header">
-              <span>Raggio (r)</span>
-              <span>${state.r.toFixed(1)} µm (Diametro: ${(state.r * 2).toFixed(1)} µm)</span>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Radius (r)</span>
+              <span class="slider-val">${state.radius.toFixed(1)} µm (Ø ${(state.radius * 2).toFixed(1)} µm)</span>
             </div>
-            <input type="range" min="0.5" max="15" step="0.5" value="${state.r}" oninput="updateParam('r', this.value)" />
+            <input type="range" id="inp-radius" min="0.5" max="15" step="0.5" value="${state.radius}">
           </div>
         `;
       } else if (state.shape === "cube") {
         html = `
-          <div class="control-group">
-            <div class="control-header">
-              <span>Lato (l)</span>
-              <span>${state.l.toFixed(1)} µm</span>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Side Length (l)</span>
+              <span class="slider-val">${state.side.toFixed(1)} µm</span>
             </div>
-            <input type="range" min="1" max="30" step="0.5" value="${state.l}" oninput="updateParam('l', this.value)" />
+            <input type="range" id="inp-side" min="1" max="30" step="0.5" value="${state.side}">
           </div>
         `;
       } else if (state.shape === "cylinder") {
         html = `
-          <div class="control-group">
-            <div class="control-header">
-              <span>Raggio (r)</span>
-              <span>${state.r.toFixed(1)} µm</span>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Radius (r)</span>
+              <span class="slider-val">${state.radius.toFixed(1)} µm</span>
             </div>
-            <input type="range" min="0.5" max="10" step="0.5" value="${state.r}" oninput="updateParam('r', this.value)" />
+            <input type="range" id="inp-radius" min="0.5" max="10" step="0.5" value="${state.radius}">
           </div>
-          <div class="control-group">
-            <div class="control-header">
-              <span>Lunghezza (h)</span>
-              <span>${state.h.toFixed(1)} µm</span>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Length (h)</span>
+              <span class="slider-val">${state.length.toFixed(1)} µm</span>
             </div>
-            <input type="range" min="2" max="60" step="1" value="${state.h}" oninput="updateParam('h', this.value)" />
+            <input type="range" id="inp-length" min="2" max="60" step="1" value="${state.length}">
+          </div>
+        `;
+      } else if (state.shape === "biconcave") {
+        html = `
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Disc Radius (r)</span>
+              <span class="slider-val">${state.radius.toFixed(1)} µm</span>
+            </div>
+            <input type="range" id="inp-radius" min="1" max="15" step="0.5" value="${state.radius}">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Thickness (t)</span>
+              <span class="slider-val">${state.thickness.toFixed(1)} µm</span>
+            </div>
+            <input type="range" id="inp-thickness" min="0.5" max="6" step="0.5" value="${state.thickness}">
           </div>
         `;
       } else if (state.shape === "microvilli") {
         html = `
-          <div class="control-group">
-            <div class="control-header">
-              <span>Lato base cellula (l)</span>
-              <span>${state.l.toFixed(1)} µm</span>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Cell Base Side (l)</span>
+              <span class="slider-val">${state.side.toFixed(1)} µm</span>
             </div>
-            <input type="range" min="2" max="15" step="0.5" value="${state.l}" oninput="updateParam('l', this.value)" />
+            <input type="range" id="inp-side" min="2" max="15" step="0.5" value="${state.side}">
           </div>
-          <div class="control-group">
-            <div class="control-header">
-              <span>Densità microvilli apicali</span>
-              <span>${state.villi} estroflessioni</span>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Apical Microvilli Count</span>
+              <span class="slider-val">${state.villiCount} projections</span>
             </div>
-            <input type="range" min="0" max="80" step="5" value="${state.villi}" oninput="updateParam('villi', this.value)" />
+            <input type="range" id="inp-villi" min="0" max="100" step="5" value="${state.villiCount}">
           </div>
         `;
       }
-      controlsEl.innerHTML = html;
+
+      slidersContainer.innerHTML = html;
+
+      const bindInput = (id, key) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", (e) => {
+            state[key] = parseFloat(e.target.value);
+            buildSliders();
+            recalculate();
+          });
+        }
+      };
+
+      bindInput("inp-radius", "radius");
+      bindInput("inp-side", "side");
+      bindInput("inp-length", "length");
+      bindInput("inp-thickness", "thickness");
+      bindInput("inp-villi", "villiCount");
     }
 
-    function updateParam(key, val) {
-      state[key] = parseFloat(val);
-      renderControls();
-      updateSimulation();
-    }
-
-    function updateSimulation() {
-      let S = 0, V = 0, formula = "";
+    function computeMetrics(customDim) {
+      let sa = 0;
+      let vol = 0;
+      let formula = "";
 
       if (state.shape === "sphere") {
-        S = 4 * Math.PI * Math.pow(state.r, 2);
-        V = (4 / 3) * Math.PI * Math.pow(state.r, 3);
-        formula = "S = 4πr²  |  V = (4/3)πr³  |  S/V = 3/r";
-        } else if (state.shape === "cube") {
-S = 6 * Math.pow(state.l, 2);
-V = Math.pow(state.l, 3);
-formula = "S = 6l²  |  V = l³  |  S/V = 6/l";
-} else if (state.shape === "cylinder") {
-S = 2 * Math.PI * state.r * (state.r + state.h);
-V = Math.PI * Math.pow(state.r, 2) * state.h;
-formula = "S = 2πr(r + h)  |  V = πr²h";
-} else if (state.shape === "microvilli") {
-const baseS = 6 * Math.pow(state.l, 2);
-const baseV = Math.pow(state.l, 3);
-// Ogni microvillo aggiunge superficie laterale cilindrica sottile (r=0.05l, h=0.25l) con volume trascurabile
-const mvR = 0.04 * state.l;
-const mvH = 0.3 * state.l;
-const extraS = state.villi * (2 * Math.PI * mvR * mvH);
-const extraV = state.villi * (Math.PI * Math.pow(mvR, 2) * mvH);
-S = baseS + extraS;
-V = baseV + extraV;
-formula = "S = 6l² + S(microvilli)  |  V ≈ l³";
-}
-const sv = S / V;
-document.getElementById("val-s").textContent = ${S.toFixed(1)} µm²;
-document.getElementById("val-v").textContent = ${V.toFixed(1)} µm³;
-document.getElementById("val-sv").textContent = ${sv.toFixed(2)} µm⁻¹;
-document.getElementById("formula-text").textContent = formula;
-// Barra efficienza (normalizzata su 3.0 µm^-1 = 100%)
-const pct = Math.min(100, Math.round((sv / 3) * 100));
-const bar = document.getElementById("eff-bar");
-bar.style.width = ${pct}%;
-bar.style.backgroundColor = sv < 0.8 ? "#dc2626" : sv < 1.5 ? "#d97706" : "#0f766e";
-document.getElementById("eff-label").textContent = ${pct}%;
-// Nota biologica
-const noteEl = document.getElementById("bio-note");
-if (sv < 0.8) {
-noteEl.className = "note warn";
-noteEl.textContent = "Rapporto S/V molto basso: la membrana fatica a rifornire l'interno per diffusione. Una cellula reale così grande dovrebbe dividersi o sviluppare ripiegamenti.";
-} else if (sv < 1.8) {
-noteEl.className = "note";
-noteEl.textContent = "Rapporto S/V intermedio: tipico di cellule eucariotiche medie. Gli scambi sono sostenibili grazie anche al trasporto attivo interno.";
-} else {
-noteEl.className = "note";
-noteEl.textContent = "Rapporto S/V elevato: ideale per scambi rapidi con l'ambiente (tipico di batteri, globuli rossi o cellule assorbenti).";
-}
-drawSVG();
-updateComparisonTable(V);
-}
-function drawSVG() {
-const cx = 130, cy = 110;
-if (state.shape === "sphere") {
-const pxR = Math.min(85, Math.max(18, state.r * 5.5));
-svgEl.innerHTML = `
+        const r = customDim !== undefined ? customDim : state.radius;
+        sa = 4 * Math.PI * r * r;
+        vol = (4 / 3) * Math.PI * r * r * r;
+        formula = "SA = 4πr²  |  V = (4/3)πr³  |  SA:V = 3/r";
+      } else if (state.shape === "cube") {
+        const l = customDim !== undefined ? customDim : state.side;
+        sa = 6 * l * l;
+        vol = l * l * l;
+        formula = "SA = 6l²  |  V = l³  |  SA:V = 6/l";
+      } else if (state.shape === "cylinder") {
+        const r = customDim !== undefined ? customDim : state.radius;
+        const h = state.length;
+        sa = 2 * Math.PI * r * (r + h);
+        vol = Math.PI * r * r * h;
+        formula = "SA = 2πr(r + h)  |  V = πr²h";
+      } else if (state.shape === "biconcave") {
+        const r = customDim !== undefined ? customDim : state.radius;
+        const t = state.thickness;
+        sa = 2 * Math.PI * r * (r + t);
+        vol = Math.PI * r * r * t;
+        formula = "SA ≈ 2πr² + 2πrt  |  V ≈ πr²t";
+      } else if (state.shape === "microvilli") {
+        const l = customDim !== undefined ? customDim : state.side;
+        const baseSa = 6 * l * l;
+        const baseVol = l * l * l;
+        const mvR = 0.04 * l;
+        const mvH = 0.35 * l;
+        const extraSa = state.villiCount * (2 * Math.PI * mvR * mvH);
+        const extraVol = state.villiCount * (Math.PI * mvR * mvR * mvH);
+        sa = baseSa + extraSa;
+        vol = baseVol + extraVol;
+        formula = "SA = 6l² + SA(villi)  |  V ≈ l³";
+      }
 
+      return { sa, vol, ratio: sa / vol, formula };
+    }
 
+    function recalculate() {
+      const { sa, vol, ratio, formula } = computeMetrics();
 
+      document.getElementById("kpi-sa").textContent = sa.toFixed(1);
+      document.getElementById("kpi-vol").textContent = vol.toFixed(1);
+      document.getElementById("kpi-ratio").textContent = ratio.toFixed(2);
+      document.getElementById("formula-display").textContent = formula;
 
+      const box = document.getElementById("bio-feedback");
+      const title = document.getElementById("bio-title");
+      const desc = document.getElementById("bio-desc");
 
+      box.className = "status-box";
+      if (ratio >= 1.8) {
+        title.textContent = "High Diffusion Efficiency";
+        desc.textContent = "Membrane area easily supports metabolic demand. Typical of bacteria, red blood cells, or absorptive epithelial cells.";
+      } else if (ratio >= 0.8) {
+        box.classList.add("warn");
+        title.textContent = "Moderate Diffusion Efficiency";
+        desc.textContent = "Typical of standard eukaryotic cells. Internal organelles and active transport help overcome longer diffusion distances.";
+      } else {
+        box.classList.add("danger");
+        title.textContent = "Critical SA:V Bottleneck";
+        desc.textContent = "Volume outpaces membrane capacity. A real cell at this scale must divide, flatten, or develop membrane folds.";
+      }
 
+      renderShapeVisual();
+      renderDecayCurve(ratio);
+    }
 
-; } else if (state.shape === "cube") { const size = Math.min(120, Math.max(28, state.l * 4)); const off = size * 0.3; const x = cx - size / 2 - off / 2; const y = cy - size / 2 + off / 2; svgEl.innerHTML = 
+    function renderShapeVisual() {
+      const cx = 140;
+      const cy = 98;
 
+      if (state.shape === "sphere") {
+        const rPx = Math.min(76, Math.max(16, state.radius * 5));
+        shapeSvg.innerHTML = `
+          <defs>
+            <radialGradient id="sphereGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#5eead4" />
+              <stop offset="100%" stop-color="#0d9488" />
+            </radialGradient>
+          </defs>
+          <circle cx="${cx}" cy="${cy}" r="${rPx}" fill="url(#sphereGrad)" />
+          <line x1="${cx}" y1="${cy}" x2="${cx + rPx}" y2="${cy}" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3" />
+          <circle cx="${cx}" cy="${cy}" r="3" fill="#ffffff" />
+          <text x="${cx + rPx / 2}" y="${cy - 6}" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">r=${state.radius}</text>
+        `;
+      } else if (state.shape === "cube") {
+        const s = Math.min(105, Math.max(24, state.side * 3.4));
+        const d = s * 0.32;
+        const x = cx - s / 2 - d / 2;
+        const y = cy - s / 2 + d / 2;
+        shapeSvg.innerHTML = `
+          <rect x="${x + d}" y="${y - d}" width="${s}" height="${s}" fill="#99f6e4" stroke="#0d9488" stroke-width="2" />
+          <rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#14b8a6" fill-opacity="0.75" stroke="#0d9488" stroke-width="2" />
+          <line x1="${x}" y1="${y}" x2="${x + d}" y2="${y - d}" stroke="#0d9488" stroke-width="2" />
+          <line x1="${x + s}" y1="${y}" x2="${x + s + d}" y2="${y - d}" stroke="#0d9488" stroke-width="2" />
+          <line x1="${x + s}" y1="${y + s}" x2="${x + s + d}" y2="${y + s - d}" stroke="#0d9488" stroke-width="2" />
+          <line x1="${x}" y1="${y + s}" x2="${x + d}" y2="${y + s - d}" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3 3" />
+          <text x="${x + s / 2}" y="${y + s + 16}" fill="#0f766e" font-size="12" font-weight="bold" text-anchor="middle">l = ${state.side} µm</text>
+        `;
+      } else if (state.shape === "cylinder") {
+        const rx = Math.min(40, Math.max(8, state.radius * 4));
+        const w = Math.min(180, Math.max(30, state.length * 2.8));
+        const x = cx - w / 2;
+        shapeSvg.innerHTML = `
+          <rect x="${x}" y="${cy - rx}" width="${w}" height="${rx * 2}" fill="#14b8a6" fill-opacity="0.82" stroke="#0d9488" stroke-width="2" />
+          <ellipse cx="${x}" cy="${cy}" rx="9" ry="${rx}" fill="#0f766e" stroke="#0d9488" stroke-width="2" />
+          <ellipse cx="${x + w}" cy="${cy}" rx="9" ry="${rx}" fill="#5eead4" stroke="#0d9488" stroke-width="2" />
+          <text x="${cx}" y="${cy + rx + 18}" fill="#0f766e" font-size="12" font-weight="bold" text-anchor="middle">r=${state.radius} µm, h=${state.length} µm</text>
+        `;
+      } else if (state.shape === "biconcave") {
+        const rx = Math.min(85, Math.max(24, state.radius * 5.5));
+        const ry = Math.min(40, Math.max(8, state.thickness * 6));
+        shapeSvg.innerHTML = `
+          <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#f87171" stroke="#dc2626" stroke-width="2" />
+          <ellipse cx="${cx}" cy="${cy}" rx="${rx * 0.55}" ry="${ry * 0.45}" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5" opacity="0.85" />
+          <text x="${cx}" y="${cy + ry + 18}" fill="#b91c1c" font-size="12" font-weight="bold" text-anchor="middle">r=${state.radius} µm, thickness=${state.thickness} µm</text>
+        `;
+      } else if (state.shape === "microvilli") {
+        const s = Math.min(100, Math.max(40, state.side * 6.5));
+        const x = cx - s / 2;
+        const y = cy - s / 2 + 16;
+        let villiMarkup = "";
+        const visualCount = Math.min(22, Math.floor(state.villiCount / 4));
+        if (visualCount > 0) {
+          const step = s / (visualCount + 1);
+          for (let i = 1; i <= visualCount; i++) {
+            const vx = x + i * step;
+            villiMarkup += `<rect x="${vx - 1.8}" y="${y - 22}" width="3.6" height="22" rx="1.8" fill="#0d9488" />`;
+          }
+        }
+        shapeSvg.innerHTML = `
+          ${villiMarkup}
+          <rect x="${x}" y="${y}" width="${s}" height="${s}" rx="4" fill="#14b8a6" fill-opacity="0.85" stroke="#0d9488" stroke-width="2" />
+          <circle cx="${cx}" cy="${y + s / 2}" r="${s * 0.2}" fill="#0f766e" opacity="0.45" />
+          <text x="${cx}" y="${y + s + 16}" fill="#0f766e" font-size="12" font-weight="bold" text-anchor="middle">Base ${state.side} µm (${state.villiCount} microvilli)</text>
+        `;
+      }
+    }
 
+    function renderDecayCurve(currentRatio) {
+      const w = 420;
+      const h = 140;
+      const padL = 36;
+      const padR = 16;
+      const padT = 14;
+      const padB = 24;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
 
+      const minD = state.shape === "cube" || state.shape === "microvilli" ? 1 : 0.5;
+      const maxD = state.shape === "cube" ? 30 : 15;
+      const curD = state.shape === "cube" || state.shape === "microvilli" ? state.side : state.radius;
 
-; } else if (state.shape === "cylinder") { const rx = Math.min(45, Math.max(10, state.r * 4.5)); const h = Math.min(160, Math.max(30, state.h * 2.5)); const x = cx - h / 2; const y = cy - rx; svgEl.innerHTML = 
+      const points = [];
+      const steps = 40;
+      let maxY = 6;
 
+      for (let i = 0; i <= steps; i++) {
+        const d = minD + (i / steps) * (maxD - minD);
+        const r = computeMetrics(d).ratio;
+        if (i === 0) maxY = Math.max(6, Math.ceil(r));
+        points.push({ d, r });
+      }
 
-; } else if (state.shape === "microvilli") { const size = Math.min(110, Math.max(45, state.l * 7)); const x = cx - size / 2; const y = cy - size / 2 + 15; let villiSvg = ""; const count = Math.min(20, Math.floor(state.villi / 4)); if (count > 0) { const step = size / (count + 1); for (let i = 1; i <= count; i++) { const vx = x + i * step; villiSvg += ; } } svgEl.innerHTML = 
-${villiSvg}
+      const toX = (d) => padL + ((d - minD) / (maxD - minD)) * plotW;
+      const toY = (r) => padT + plotH - (Math.min(r, maxY) / maxY) * plotH;
 
-`;
-}
-}
-function updateComparisonTable(V) {
-// Sfera con volume V -> r = (3V / 4π)^(1/3)
-const rSphere = Math.cbrt((3 * V) / (4 * Math.PI));
-const sSphere = 4 * Math.PI * Math.pow(rSphere, 2);
-// Cubo con volume V -> l = V^(1/3)
-const lCube = Math.cbrt(V);
-const sCube = 6 * Math.pow(lCube, 2);
-// Cilindro allungato con volume V e raggio fisso piccolo r = 1 µm -> h = V / π
-const rCyl = 1;
-const hCyl = V / (Math.PI * Math.pow(rCyl, 2));
-const sCyl = 2 * Math.PI * rCyl * (rCyl + hCyl);
-document.getElementById("comparison-body").innerHTML = `
-Sfera (r = ${rSphere.toFixed(2)} µm)
-${sSphere.toFixed(1)} µm²${(sSphere / V).toFixed(2)} µm⁻¹Cubo (l = ${lCube.toFixed(2)} µm)
-${sCube.toFixed(1)} µm²${(sCube / V).toFixed(2)} µm⁻¹Cilindro sottile (r = 1 µm)
-${sCyl.toFixed(1)} µm²${(sCyl / V).toFixed(2)} µm⁻¹`;
-}
-document.querySelectorAll(".tab-btn").forEach(btn => {
-btn.addEventListener("click", () => {
-document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-btn.classList.add("active");
-state.shape = btn.dataset.shape;
-renderControls();
-updateSimulation();
-});
-});
-renderControls();
-updateSimulation();
+      const pathD = points
+        .map((p, idx) => `${idx === 0 ? "M" : "L"} ${toX(p.d).toFixed(1)} ${toY(p.r).toFixed(1)}`)
+        .join(" ");
+
+      const cx = toX(curD);
+      const cy = toY(currentRatio);
+
+      curveSvg.innerHTML = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1.5" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1.5" />
+        <path d="${pathD}" fill="none" stroke="#0d9488" stroke-width="2.5" />
+        <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#0f766e" stroke="#ffffff" stroke-width="2" />
+        <text x="${padL - 6}" y="${padT + 8}" font-size="10" fill="#64748b" text-anchor="end">${maxY}</text>
+        <text x="${padL - 6}" y="${padT + plotH}" font-size="10" fill="#64748b" text-anchor="end">0</text>
+        <text x="${padL}" y="${h - 6}" font-size="10" fill="#64748b" text-anchor="start">${minD} µm</text>
+        <text x="${padL + plotW}" y="${h - 6}" font-size="10" fill="#64748b" text-anchor="end">${maxD} µm</text>
+      `;
+    }
+
+    shapeTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".shape-btn");
+      if (!btn) return;
+      document.querySelectorAll(".shape-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.shape = btn.dataset.shape;
+      buildSliders();
+      recalculate();
+    });
+
+    buildSliders();
+    recalculate();
+  </script>
+</body>
+</html>
